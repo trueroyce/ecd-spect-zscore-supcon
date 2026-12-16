@@ -1,6 +1,6 @@
 # ECD SPECT Z-Score SupCon
 
-Experiment code for comparing brain perfusion ECD SPECT and normative Z-score representations. This first part covers **Stage 01: dataset preparation**. It does not train a model or run the Stage 05 downstream evaluation.
+Experiment code for comparing brain perfusion ECD SPECT and normative Z-score representations. This repository documents the experimental workflow from data preparation to representation learning. Stage 05 downstream evaluation is described but its runner has not yet been added.
 
 ## Set up and test
 
@@ -32,3 +32,29 @@ Stage 05 performs the separate 200/50 split and the five development folds (160 
 ## Data boundary
 
 Clinical scans, input manifests, row-level outputs, embeddings, predictions and weights are not included. The Stage 01 manifests contain local image references and should not be committed. Validation is at the scan-path level; it does not establish patient-level independence. Synthetic tests verify the workflow, not reproduction of the clinical metrics.
+
+## Stage 02: supervised contrastive pretraining
+
+The pretraining runners are consolidated into one English entry point. The four input settings are distinct. Early fusion in this table is not the two-encoder feature concatenation used in Stage 05.
+
+| Input setting | Channels supplied to one encoder | Spatial padding protocol |
+| --- | --- | --- |
+| `spect` | SPECT | Original TorchIO defaults (original 02) |
+| `zscore_clipped` | Normative Z-score with negative values set to zero | Original TorchIO defaults (original 02) |
+| `zscore_unclipped` | Normative Z-score retaining negative values | Zero fill (02b) |
+| `spect_zscore_clipped` | Aligned SPECT and clipped Z-score, in that order | Zero fill (02b) |
+
+All modes use the Stage 01 pretraining pool. Inputs are little-endian `float32`, shaped `91 × 109 × 91`. The loader does not rescale intensities or calculate or clip Z-scores; provide the matching precomputed inputs. The unclipped manifest must have `path` and `zscore_noclip_path` columns and a unique match for every pretraining scan.
+
+The core uses a 3D ResNet-18 encoder, a 512-to-256-to-128 projection head, and the original class-aware 4-by-3 scan sampler with two augmented views per scan. Distinct scans in the heterogeneous Others class are neither positives nor denominator terms for one another; the paired view of the same scan remains a positive. Default settings are 500 epochs, Adam, learning rate 0.001, weight decay 0.00001, temperature 0.07, and seed 42. These are runner defaults, not a substitute for archived as-run configurations.
+
+```sh
+python -m pip install -r requirements-stage02.txt
+python -m unittest discover -s tests -v
+python scripts/pretrain_supcon.py --input spect --data-dir /path/to/authorized/volumes
+python scripts/pretrain_supcon.py --input zscore_clipped --data-dir /path/to/authorized/volumes
+python scripts/pretrain_supcon.py --input zscore_unclipped --data-dir /path/to/authorized/volumes --noclip-csv /path/to/local_unclipped_manifest.csv
+python scripts/pretrain_supcon.py --input spect_zscore_clipped --data-dir /path/to/authorized/volumes
+```
+
+Use `--train-csv` to override `local/stage01/cl_train.csv`. Checkpoints and logs are written under `local/runs` by default. Use a fresh `--save-dir` for this refactor; old checkpoints are not automatically resumed under the revised protocol identifier. Optional diagnostic figures are exported as vector PDF and EPS. Load only trusted local checkpoints. The repository does not ship the inputs needed to reproduce clinical training or run its GPU workload.

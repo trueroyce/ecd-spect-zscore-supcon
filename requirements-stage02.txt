@@ -1,0 +1,8 @@
+# Use a research-compatible PyTorch build for your CPU or CUDA environment.
+torch>=2.4
+torchio==0.20.23
+numpy==2.2.6
+pandas>=2.2
+SimpleITK>=2.4
+matplotlib>=3.8
+scikit-learn>=1.5
