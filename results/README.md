@@ -17,3 +17,9 @@
 | `zscore_clipped` | `full_ft` | 0.736 | 0.835 | 0.780 | 0.846 |
 | `feature_fusion` | `from_scratch` | 0.620 | 0.641 | 0.640 | 0.683 |
 | `feature_fusion` | `full_ft` | 0.816 | 0.909 | 0.840 | 0.915 |
+
+## Per-fold audit and settings used
+
+The [75-row audit CSV](downstream_ad_vs_dlb_folds.csv) contains one row per input, strategy, and development fold, including the selected epoch and held-out test metrics. Every run used 160 training, 40 validation, and 50 fixed test scans. The selected checkpoint minimized validation loss. Test-fold means and sample standard deviations in the 15-row table were verified against this file. Ensemble scores are reported separately; per-fold aggregate scores are not sufficient to reconstruct the ensemble.
+
+Training augmentation was enabled for all 75 runs. The from-scratch strategy used random initialization and Adam learning rates of 0.00005 for both encoder and head. The remaining four strategies loaded the epoch-500 SupCon encoder and used a head learning rate of 0.0001; partial and full fine-tuning used an encoder learning rate of 0.00005. Linear probe and MLP had no encoder optimizer learning rate. None of these training exports contain per-scan identifiers or predictions. The unclipped Z-score and two-channel runs are not included in this snapshot.
