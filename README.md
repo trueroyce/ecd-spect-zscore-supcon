@@ -10,9 +10,10 @@ From a clean checkout, using Python 3:
 python scripts/replay_results.py
 python -m pip install -r requirements-stage03-plot.txt
 python scripts/plot_stage03_silhouette.py
+python scripts/plot_stage02_diagnostics.py
 ```
 
-The first command uses only the Python standard library. It checks the four Stage 02 logs, recalculates the Stage 04b rankings, and rebuilds Stage 05 fold summaries from the tracked per-fit aggregate metrics. It reads ensemble metrics from the tracked export, not from individual predictions. Use `--stage 02`, `--stage 04b`, or `--stage 05` for just one output, and `--stage 05 --require-complete` to verify the final five-input snapshot. The second command pair writes the Stage 03 silhouette figure as vector PDF and EPS from the tracked aggregate CSV.
+The first command uses only the Python standard library. It checks the four Stage 02 logs, recalculates the Stage 04b rankings, and rebuilds Stage 05 fold summaries from the tracked per-fit aggregate metrics. It reads ensemble metrics from the tracked export, not from individual predictions. Use `--stage 02`, `--stage 04b`, or `--stage 05` for just one output, and `--stage 05 --require-complete` to verify the final five-input snapshot. The plotting commands write the Stage 03 silhouette figure and the four Stage 02 loss curves as vector PDF and EPS. Stage 02 also creates a local gallery of the existing t-SNE PNGs without recalculating the coordinates.
 
 | Step | In a clean checkout | With authorized local data |
 | --- | --- | --- |
@@ -23,6 +24,16 @@ The first command uses only the Python standard library. It checks the four Stag
 | 05 | Recalculate fold means/SDs and view archived ensemble results | Retrain the models and rebuild ensemble predictions |
 
 The course snapshot currently contains 75 completed Stage 05 fits in three arms; unclipped Z-score and early fusion results are pending. No clinical example or trained weights are provided. The **local** commands below require authorized inputs and are separate from the aggregate replay.
+
+## Environment for rerunning with authorized clinical data
+
+The [training requirements](requirements-training.txt) use the direct third-party imports and versions from the author's reported Windows environment. The inventory lists PyTorch `2.8.0+cu129`; use the appropriate build for your CPU or CUDA setup.
+
+```sh
+python -m pip install -r requirements-training.txt
+```
+
+This documents the training environment, not a guarantee of an identical GPU rerun on another platform. Clinical volumes, cohort manifests, normative-reference files and trained weights are not distributed. The plotting environment above is independent and does not need these inputs.
 
 ## Set up and test
 

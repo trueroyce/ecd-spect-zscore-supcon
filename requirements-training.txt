@@ -1,0 +1,4 @@
+# Direct dependencies for the clinical experiment scripts.
+# Versions are from the author's reported package inventory.
+# The reported PyTorch build was 2.8.0+cu129.
+-r requirements-stage05.txt
