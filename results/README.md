@@ -1,11 +1,19 @@
 # Downstream AD vs DLB results
 
-[Download the aggregate CSV](downstream_ad_vs_dlb.csv). It contains 15 configurations from the completed downstream experiment, with accuracy, balanced accuracy, macro F1, and AUROC. Values are on a 0–1 scale. The scores were retained from the author's `ensemble_results.csv` export; the input and baseline labels were clarified for this repository.
+[Download the aggregate CSV](downstream_ad_vs_dlb.csv). It contains 15 configurations from the completed three-input batch, with accuracy, balanced accuracy, macro F1, and AUROC. Values are on a 0–1 scale. The scores were retained from the author's `ensemble_results.csv` export; the input and baseline labels were clarified for this repository.
 
 - **Individual models (`folds_*`)**: Five models were fitted per configuration. Each fit used 160 training scans and 40 validation scans from the same 200-scan development pool. Each model was evaluated on the **same fixed set of 50 held-out scans**. The CSV reports the mean and standard deviation of the resulting five scores. The standard deviation describes variation across fits, not a confidence interval or variation across independent test sets.
 - **Ensemble (`ensemble_*`)**: Predictions from those five models were combined first, then scored once on the same 50 scans. `ensemble_n` counts scans, not model predictions.
 - **Input labels**: `spect` is the perfusion input; `zscore_clipped` is the normative Z-score input with negative values set to zero; `feature_fusion` combines features from two separate single-input 3D encoders. It is not the Stage 02 two-channel input (`spect_zscore_clipped`). `from_scratch` uses no pretrained initialization.
 - **Scope**: Unclipped Z-score and two-channel pretraining are not represented in this result snapshot. This is an aggregate export, not patient-level data or a substitute for rerunning training and evaluation with authorized scans.
+
+## Verify the tables from a clean checkout
+
+```sh
+python scripts/replay_results.py --stage 05
+```
+
+This command checks all per-fit group memberships and regenerates means and sample standard deviations (ddof=1). It displays ensemble metrics from the aggregate export; recomputing them requires the private per-scan predictions. It does not retrain or recompute test predictions. When the final snapshot is available, add `--require-complete` to require all five inputs.
 
 ## Selected results
 

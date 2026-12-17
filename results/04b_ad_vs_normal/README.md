@@ -14,7 +14,13 @@ Rank is descending by score, with region ID used to break ties for the top-16 co
 
 ## Reproduce the 90-region ranking
 
-From the repository root, use the original 04b region-level export locally (it is not tracked here):
+Recompute this table directly from the checked-in regional scores, without clinical data:
+
+```sh
+python scripts/replay_results.py --stage 04b
+```
+
+The independent analysis entry point below uses the original untracked 04b regional export:
 
 ```sh
 python scripts/analyze_stage04b.py summarize --scores local/region_ad_shift.csv --out-dir local/04b_summary

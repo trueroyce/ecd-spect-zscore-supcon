@@ -2,6 +2,28 @@
 
 Experiment code for comparing brain perfusion ECD SPECT and normative Z-score representations. This repository documents the experimental workflow from data preparation to representation learning. The Stage 05 runner evaluates pretrained transfer and from-scratch controls on a fixed held-out test set.
 
+## Rebuild the reported outputs without clinical data
+
+From a clean checkout, using Python 3:
+
+```sh
+python scripts/replay_results.py
+python -m pip install -r requirements-stage03-plot.txt
+python scripts/plot_stage03_silhouette.py
+```
+
+The first command uses only the Python standard library. It checks the four Stage 02 logs, recalculates the Stage 04b rankings, and rebuilds Stage 05 fold summaries from the tracked per-fit aggregate metrics. It reads ensemble metrics from the tracked export, not from individual predictions. Use `--stage 02`, `--stage 04b`, or `--stage 05` for just one output, and `--stage 05 --require-complete` to verify the final five-input snapshot. The second command pair writes the Stage 03 silhouette figure as vector PDF and EPS from the tracked aggregate CSV.
+
+| Step | In a clean checkout | With authorized local data |
+| --- | --- | --- |
+| 01 | Run synthetic tests | Recreate the pretraining and downstream pools |
+| 02 | Check four loss logs and view the archived early-fusion t-SNE | Pretrain the encoders and regenerate embeddings |
+| 03 | Recreate the two-panel silhouette figure | Recalculate the underlying embeddings and silhouette scores |
+| 04b | Recalculate the exploratory AD-vs-Normal region rankings | Repeat the regional perturbation with images, masks and the reference |
+| 05 | Recalculate fold means/SDs and view archived ensemble results | Retrain the models and rebuild ensemble predictions |
+
+The course snapshot currently contains 75 completed Stage 05 fits in three arms; unclipped Z-score and early fusion results are pending. No clinical example or trained weights are provided. The **local** commands below require authorized inputs and are separate from the aggregate replay.
+
 ## Set up and test
 
 ```sh
