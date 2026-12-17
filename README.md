@@ -1,6 +1,6 @@
 # ECD SPECT Z-Score SupCon
 
-Experiment code for comparing brain perfusion ECD SPECT and normative Z-score representations. This repository documents the experimental workflow from data preparation to representation learning. Stage 05 downstream evaluation is described but its runner has not yet been added.
+Experiment code for comparing brain perfusion ECD SPECT and normative Z-score representations. This repository documents the experimental workflow from data preparation to representation learning. The Stage 05 runner evaluates pretrained transfer and from-scratch controls on a fixed held-out test set.
 
 ## Set up and test
 
@@ -58,3 +58,34 @@ python scripts/pretrain_supcon.py --input spect_zscore_clipped --data-dir /path/
 ```
 
 Use `--train-csv` to override `local/stage01/cl_train.csv`. Checkpoints and logs are written under `local/runs` by default. Use a fresh `--save-dir` for this refactor; old checkpoints are not automatically resumed under the revised protocol identifier. Optional diagnostic figures are exported as vector PDF and EPS. Load only trusted local checkpoints. The repository does not ship the inputs needed to reproduce clinical training or run its GPU workload.
+
+[Stage 02 training diagnostics and early-fusion t-SNE](results/02_supcon/README.md)
+
+## Stage 05: fixed-test AD versus DLB transfer
+
+The runner uses five input settings, five training strategies, and five development folds (125 fits when all runs finish). Each fit uses 160 scans for training and 40 for validation; all fits are evaluated on the same 50 held-out scans (25 AD, 25 DLB). Checkpoint selection uses validation loss. The ensemble averages five test probabilities with DLB as the positive class; a score of 0.5 or above predicts DLB. Fold means and ensemble scores are different summaries.
+
+| Run name | Input and encoder design |
+| --- | --- |
+| `spect` | SPECT, one encoder |
+| `zscore` | Clipped normative Z-score, one encoder |
+| `zscore_noclip` | Unclipped normative Z-score, one encoder |
+| `spect_zscore` | Early fusion: SPECT and clipped Z-score stacked into a single two-channel encoder |
+| `fusion` | Late fusion: concatenate the 512-dimensional features of two separate encoders |
+
+```sh
+python -m pip install -r requirements-stage05.txt
+python scripts/evaluate_stage05.py --split-csv /path/to/private/downstream_split.csv --data-dir /path/to/authorized/volumes --runs-dir /path/to/stage02/run-parent --noclip-csv /path/to/private/unclipped_manifest.csv --out-dir local/runs/05_reproduction
+```
+
+Use the archived local split for the original study. It stores the original SPECT keys (`path`), clipped Z-score paths (`zscore_path`), diagnoses (`label` or the original diagnosis header), and `fold` (0–4 or `test`). With no archived split, the runner can construct one from Stage 01's `downstream_pool.csv` using split seed 20261209; matching counts and seed alone do not prove membership matches the archived study. The unclipped manifest requires `path` and `zscore_noclip_path`. The runner resolves relative paths from the repository root. The Stage 05 requirements are the direct third-party imports with versions from the reported experiment environment; use a compatible PyTorch build for your hardware.
+
+The defaults preserve the supplied runner's epoch-500 checkpoint, training seed 42, training-only zero-filled spatial augmentation, batch size 8, 100 training epochs, and five training strategies: random initialization, linear probe, MLP probe, layer-4 fine-tuning, and full fine-tuning. Checkpoints may be in the original or packaged Stage 02 folder names; only load trusted local weights. The archived and newly packaged runners are separate: use a fresh output directory, then use `--resume` only with the same configuration, data and checkpoints. The packaged runner checks completed ensemble predictions against the fixed scan keys and labels.
+
+The checked-in [summary](results/downstream_ad_vs_dlb.csv) and [per-fit summary](results/downstream_ad_vs_dlb_folds.csv) are aggregate-only. They currently cover the completed SPECT, clipped Z-score, and late-fusion arms; the other two are not zero-filled or inferred. The published tables do not enable retraining, which requires approved images, manifests, and weights. Keep all scan-level outputs local.
+
+To check membership in an original local run without training, auditing only aggregate counts and failed fit names:
+
+```sh
+python scripts/check_stage05_rosters.py --split /path/to/private/downstream_split.csv --runs /path/to/original/stage05/output
+```

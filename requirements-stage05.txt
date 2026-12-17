@@ -1,0 +1,10 @@
+# Direct third-party imports for scripts/evaluate_stage05.py and its local modules.
+# The original computer reported PyTorch 2.8.0+cu129. Install the build
+# appropriate to your hardware; torch==2.8.0 also accepts local CUDA builds.
+torch==2.8.0
+torchio==0.21.0
+SimpleITK==2.5.2
+numpy==2.0.1
+pandas==2.3.2
+matplotlib==3.10.6
+scikit-learn==1.7.2
