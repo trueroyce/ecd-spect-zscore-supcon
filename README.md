@@ -8,6 +8,7 @@ From a clean checkout, using Python 3:
 
 ```sh
 python scripts/replay_results.py
+python scripts/replay_results.py --stage 05 --require-complete
 python -m pip install -r requirements-stage03-plot.txt
 python scripts/plot_stage03_silhouette.py
 python scripts/plot_stage02_diagnostics.py
@@ -23,7 +24,7 @@ The first command uses only the Python standard library. It checks the four Stag
 | 04b | Recalculate the exploratory AD-vs-Normal region rankings | Repeat the regional perturbation with images, masks and the reference |
 | 05 | Recalculate fold means/SDs and view archived ensemble results | Retrain the models and rebuild ensemble predictions |
 
-The course snapshot currently contains 75 completed Stage 05 fits in three arms; unclipped Z-score and early fusion results are pending. No clinical example or trained weights are provided. The **local** commands below require authorized inputs and are separate from the aggregate replay.
+The final course snapshot contains 125 Stage 05 fits and 25 ensembles across five input settings. No clinical example or trained weights are provided. The **local** commands below require authorized inputs and are separate from the aggregate replay.
 
 ## Environment for rerunning with authorized clinical data
 
@@ -113,9 +114,9 @@ python scripts/evaluate_stage05.py --split-csv /path/to/private/downstream_split
 
 Use the archived local split for the original study. It stores the original SPECT keys (`path`), clipped Z-score paths (`zscore_path`), diagnoses (`label` or the original diagnosis header), and `fold` (0–4 or `test`). With no archived split, the runner can construct one from Stage 01's `downstream_pool.csv` using split seed 20261209; matching counts and seed alone do not prove membership matches the archived study. The unclipped manifest requires `path` and `zscore_noclip_path`. The runner resolves relative paths from the repository root. The Stage 05 requirements are the direct third-party imports with versions from the reported experiment environment; use a compatible PyTorch build for your hardware.
 
-The defaults preserve the supplied runner's epoch-500 checkpoint, training seed 42, training-only zero-filled spatial augmentation, batch size 8, 100 training epochs, and five training strategies: random initialization, linear probe, MLP probe, layer-4 fine-tuning, and full fine-tuning. Checkpoints may be in the original or packaged Stage 02 folder names; only load trusted local weights. The archived and newly packaged runners are separate: use a fresh output directory, then use `--resume` only with the same configuration, data and checkpoints. The packaged runner checks completed ensemble predictions against the fixed scan keys and labels.
+In the original experiment, the first three arms used the original spatial augmentation padding and the later two used explicit zero fill, which avoids padding signed Z-score maps with a negative minimum. The released runner uses explicit zero fill for all arms. Its defaults preserve the supplied runner's epoch-500 checkpoint, training seed 42, training-only zero-filled spatial augmentation, batch size 8, 100 training epochs, and five training strategies: random initialization, linear probe, MLP probe, layer-4 fine-tuning, and full fine-tuning. Checkpoints may be in the original or packaged Stage 02 folder names; only load trusted local weights. The archived and newly packaged runners are separate: use a fresh output directory, then use `--resume` only with the same configuration, data and checkpoints. The packaged runner checks completed ensemble predictions against the fixed scan keys and labels.
 
-The checked-in [summary](results/downstream_ad_vs_dlb.csv) and [per-fit summary](results/downstream_ad_vs_dlb_folds.csv) are aggregate-only. They currently cover the completed SPECT, clipped Z-score, and late-fusion arms; the other two are not zero-filled or inferred. The published tables do not enable retraining, which requires approved images, manifests, and weights. Keep all scan-level outputs local.
+The checked-in [summary](results/downstream_ad_vs_dlb.csv) and [per-fit summary](results/downstream_ad_vs_dlb_folds.csv) are aggregate-only. They cover all five inputs, including the final unclipped Z-score and early-fusion runs. The [full fine-tuning class counts](results/downstream_full_ft_class_counts.csv) report the number correctly classified out of 25 AD and 25 DLB scans for each five-model ensemble. The published tables do not enable retraining, which requires approved images, manifests, and weights. Keep all scan-level outputs local.
 
 To check membership in an original local run without training, auditing only aggregate counts and failed fit names:
 

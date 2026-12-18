@@ -1,0 +1,6 @@
+input,ad_correct,ad_total,dlb_correct,dlb_total
+spect,20,25,23,25
+zscore_clipped,22,25,17,25
+feature_fusion,21,25,21,25
+zscore_unclipped,19,25,18,25
+spect_zscore_clipped,20,25,19,25
