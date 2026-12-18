@@ -40,7 +40,7 @@ This documents the training environment, not a guarantee of an identical GPU rer
 
 ```sh
 python -m pip install -r requirements-stage01.txt
-python -m unittest discover -s tests -v
+python -m unittest discover -s tests -p test_split_datasets.py -v
 ```
 
 The tests generate invented manifests automatically. They check that Stage 01 reproduces the legacy pool-selection algorithm on synthetic data, is independent of input row order for selection, rejects duplicate paths, and writes only the specified workflow fields.
